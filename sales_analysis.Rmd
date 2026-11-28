@@ -1,0 +1,58 @@
+---
+title: "Retail Sales Script Documentation"
+author: "Jawaher Al Shaalan"
+date: "2026-11-28"
+output: html_document
+---
+
+AI Assistance Declaration: I used Gemini (November 28, 2026) for formatting R Markdown YAML headers, structuring documentation sections, and refining code chunk syntax. Prompts used: "Suggest Markdown formatting and code block examples for an R script", "Add syntax highlighting and improve section organization", and "Is the Markdown consistent with RMarkdown best practices?". I verified outputs using RStudio/Posit Cloud Knit preview. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
+
+# Purpose
+This document explains the workflow of the synthetic retail sales analysis script. The script generates a clean synthetic dataset, removes missing values, calculates total revenue per transaction, and summarizes monthly performance by region.
+
+## Inputs
+The script does not rely on external private files. Instead, it generates an in-memory synthetic dataset (`sales_data`) containing four variables:
+* `Transaction_ID`: Unique numeric identifier (1 to 100).
+* `Region`: Categorical variable (`North`, `South`, `East`, `West`).
+* `Units_Sold`: Integer count of items purchased.
+* `Unit_Price`: Numeric price per item in CAD.
+
+## Data Processing & Analysis Code
+
+### 1. Load Libraries and Generate Synthetic Data
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+
+# Set seed for reproducibility
+set.seed(400)
+
+# Create synthetic retail dataset
+sales_data <- tibble(
+  Transaction_ID = 1:100,
+  Region = sample(c("North", "South", "East", "West"), 100, replace = TRUE),
+  Units_Sold = sample(1:20, 100, replace = TRUE),
+  Unit_Price = round(runif(100, min = 10, max = 150), 2)
+)
+```
+
+### 2. Clean Data and Calculate Revenue
+```{r clean-and-summarize}
+# Calculate total revenue and summarize by region
+regional_summary <- sales_data %>%
+  filter(!is.na(Units_Sold), !is.na(Unit_Price)) %>%
+  mutate(Total_Revenue = Units_Sold * Unit_Price) %>%
+  group_by(Region) %>%
+  summarise(
+    Total_Transactions = n(),
+    Total_Units = sum(Units_Sold),
+    Gross_Revenue = sum(Total_Revenue)
+  ) %>%
+  arrange(desc(Gross_Revenue))
+
+print(regional_summary)
+```
+
+## Outputs
+Running this script produces:
+1. **`regional_summary` tibble**: A four-row summary table ranked from highest to lowest `Gross_Revenue`.
+2. **Knitted HTML Report**: A formatted visual document displaying code execution, summary statistics, and reproducible documentation.
